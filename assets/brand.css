@@ -1,0 +1,81 @@
+/* Learn with Dr. Edris: shared brand layer (Dr. Mohamed Edris, General Surgeon) */
+:root {
+  --brand: #00B2BD;        /* logo teal */
+  --brand-ink: #007C85;    /* teal dark enough for small text on white */
+  --brand-soft: #E3F6F7;
+  --ink: #0B0B0B;          /* logo black */
+  --font-serif: "Noto Serif", Georgia, "Times New Roman", serif;
+  --font-brand-sans: "Quicksand", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --brand-ink: #3CCBD4; --brand-soft: #0F2C2F; --ink: #ffffff; }
+}
+:root[data-theme="dark"] { --brand-ink: #3CCBD4; --brand-soft: #0F2C2F; --ink: #ffffff; }
+
+body { display: flex; flex-direction: column; min-height: 100vh; }
+main { flex: 1 0 auto; width: 100%; }
+
+/* ---- site header ---- */
+.site-header { background: var(--panel); border-bottom: 3px solid var(--brand); }
+.site-header .inner {
+  max-width: 1500px; margin: 0 auto; padding: 12px 20px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px;
+}
+.brand { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; }
+.brand img { width: 46px; height: 46px; display: block; }
+.brand .logo-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .brand .logo-light { display: none; }
+  :root:not([data-theme="light"]) .brand .logo-dark { display: block; }
+}
+:root[data-theme="dark"] .brand .logo-light { display: none; }
+:root[data-theme="dark"] .brand .logo-dark { display: block; }
+.brand-text { display: flex; flex-direction: column; gap: 2px; }
+.brand-name { font-family: var(--font-serif); font-weight: 700; font-size: 21px; line-height: 1.15; letter-spacing: .01em; }
+.brand-name span { color: var(--brand-ink); }
+.brand-tag {
+  font-family: var(--font-brand-sans); font-weight: 600; font-size: 11px;
+  letter-spacing: .2em; text-transform: uppercase; color: var(--brand-ink);
+}
+.site-nav { display: flex; flex-wrap: wrap; gap: 4px; margin-left: auto; }
+.site-nav a {
+  color: var(--text); text-decoration: none; font-weight: 600; font-size: 14px;
+  padding: 7px 12px; border-radius: 8px;
+}
+.site-nav a:hover { background: var(--btn-hover); }
+.site-nav a[aria-current="page"] { background: var(--brand-soft); color: var(--brand-ink); }
+.site-nav a:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+/* ---- page intro ---- */
+.page-intro {
+  width: 100%; max-width: 1500px; margin: 0 auto; padding: 18px 20px 2px;
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 24px;
+}
+.page-intro .intro-text { flex: 1 1 320px; }
+.page-intro .eyebrow {
+  font-family: var(--font-brand-sans); font-weight: 600; font-size: 12px;
+  letter-spacing: .16em; text-transform: uppercase; color: var(--brand-ink); margin: 0 0 2px;
+}
+.page-intro h1 { font-family: var(--font-serif); font-size: 26px; line-height: 1.2; margin: 0 0 4px; color: var(--ink); }
+.page-intro p.lead { margin: 0; color: var(--muted); max-width: 70ch; }
+.card-head h2 { font-family: var(--font-serif); font-size: 16px; }
+
+/* ---- footer ---- */
+.site-footer { border-top: 1px solid var(--border); background: var(--panel); margin-top: 8px; }
+.site-footer .inner {
+  max-width: 1500px; margin: 0 auto; padding: 18px 20px;
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px;
+  font-size: 13px; color: var(--muted);
+}
+.site-footer strong { font-family: var(--font-serif); color: var(--ink); }
+
+@media (max-width: 900px) {
+  .site-header .inner, .page-intro, .site-footer .inner { padding-left: 16px; padding-right: 16px; }
+  .site-nav { margin-left: 0; width: 100%; }
+  .page-intro h1 { font-size: 22px; }
+}
+@media (max-width: 420px) {
+  .brand-name { font-size: 18px; }
+  .brand-tag { font-size: 10px; letter-spacing: .14em; }
+  .brand img { width: 40px; height: 40px; }
+}
