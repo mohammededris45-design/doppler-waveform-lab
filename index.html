@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doppler Waveform Lab · Learn with Dr. Edris</title>
+<meta name="description" content="Learn with Dr. Edris: interactive peripheral arterial Doppler waveform simulator by Dr. Mohamed Edris, General Surgeon.">
+<link rel="icon" type="image/png" href="assets/logo-mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@600;700&family=Quicksand:wght@500;600&display=swap">
+<style>
+:root {
+  --bg: #f3f5f8; --panel: #ffffff; --panel-2: #f7f8fa; --border: #dde2e8;
+  --text: #1b2027; --muted: #5d6773; --accent: #00A3AD;
+  --btn: #eef1f5; --btn-hover: #e2e7ee;
+  --ok: #15803d; --ok-bg: #dcfce7; --warn: #b45309; --warn-bg: #fef3c7;
+  --bad: #b91c1c; --bad-bg: #fee2e2; --none: #475569; --none-bg: #e2e8f0;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1116; --panel: #161a21; --panel-2: #1b2029; --border: #2a313c;
+    --text: #e6e9ee; --muted: #9aa4b1; --accent: #2EC4CE;
+    --btn: #222833; --btn-hover: #2c3441;
+    --ok: #4ade80; --ok-bg: #14321f; --warn: #fbbf24; --warn-bg: #3a2c0c;
+    --bad: #f87171; --bad-bg: #3b1515; --none: #cbd5e1; --none-bg: #273140;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1116; --panel: #161a21; --panel-2: #1b2029; --border: #2a313c;
+  --text: #e6e9ee; --muted: #9aa4b1; --accent: #2EC4CE;
+  --btn: #222833; --btn-hover: #2c3441;
+  --ok: #4ade80; --ok-bg: #14321f; --warn: #fbbf24; --warn-bg: #3a2c0c;
+  --bad: #f87171; --bad-bg: #3b1515; --none: #cbd5e1; --none-bg: #273140;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+button, select {
+  font: inherit; color: var(--text); background: var(--btn);
+  border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer;
+}
+button:hover, select:hover { background: var(--btn-hover); }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:disabled, select:disabled { opacity: .5; cursor: default; }
+.layout { display: grid; grid-template-columns: 370px minmax(0,1fr); gap: 16px; padding: 16px 20px; max-width: 1500px; margin: 0 auto; }
+.panel, .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; }
+.panel { padding: 14px; align-self: start; position: sticky; top: 16px; }
+.section-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 16px 0 4px; }
+.section-title:first-child { margin-top: 0; }
+.row { display: grid; grid-template-columns: 110px minmax(0,1fr) 96px; align-items: center; gap: 8px; margin: 7px 0; }
+.row > label { color: var(--muted); font-size: 13px; }
+.row input[type=range] { width: 100%; accent-color: var(--accent); }
+.row select { grid-column: span 2; width: 100%; }
+.num { display: flex; align-items: center; gap: 4px; }
+.num input {
+  width: 58px; font: inherit; font-size: 13px; color: var(--text); background: var(--panel-2);
+  border: 1px solid var(--border); border-radius: 6px; padding: 3px 5px; text-align: right;
+}
+.num .unit { color: var(--muted); font-size: 12px; }
+.scale-hint { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin: -6px 0 4px 118px; padding-right: 104px; }
+.check { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; font-size: 13px; }
+.check input { accent-color: var(--accent); width: 15px; height: 15px; margin: 0; }
+.link-row { margin: -2px 0 4px 118px; }
+.views { display: grid; gap: 16px; min-width: 0; }
+.card { padding: 12px 14px; min-width: 0; }
+.card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; margin-bottom: 8px; }
+.card-head h2 { font-size: 15px; margin: 0; }
+.opts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.opts select { padding: 3px 8px; font-size: 13px; }
+canvas { width: 100%; display: block; }
+#dopCanvas { height: 340px; border-radius: 8px; }
+#vesselCanvas { height: 120px; }
+.result { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: flex-start; }
+.badge { font-size: 20px; font-weight: 700; padding: 8px 16px; border-radius: 10px; white-space: nowrap; }
+.badge.tri { color: var(--ok); background: var(--ok-bg); }
+.badge.bi { color: var(--warn); background: var(--warn-bg); }
+.badge.mono { color: var(--bad); background: var(--bad-bg); }
+.badge.none { color: var(--none); background: var(--none-bg); }
+.interp { flex: 1 1 320px; margin: 0; padding-left: 18px; }
+.interp li { margin: 2px 0; }
+.disclaimer { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+th { font-weight: 600; color: var(--muted); font-size: 13px; }
+td.v { text-align: right; font-weight: 600; white-space: nowrap; }
+th.v { text-align: right; }
+td.n { color: var(--muted); font-size: 13px; }
+tr:last-child td { border-bottom: 0; }
+.table-wrap { overflow-x: auto; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--muted); margin-top: 8px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 18px; height: 0; border-top: 2px solid; display: inline-block; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0,1fr); padding: 12px 16px; }
+  .panel { position: static; }
+  #dopCanvas { height: 280px; }
+}
+@media (max-width: 440px) {
+  .row { grid-template-columns: 86px minmax(0,1fr) 90px; }
+  .scale-hint { margin-left: 94px; padding-right: 98px; }
+  .link-row { margin-left: 94px; }
+}
+</style>
+<link rel="stylesheet" href="assets/brand.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="index.html" aria-label="Learn with Dr. Edris home">
+      <img class="logo-light" src="assets/logo-mark.png" alt="">
+      <img class="logo-dark" src="assets/logo-mark-white.png" alt="">
+      <span class="brand-text">
+        <span class="brand-name">Learn with <span>Dr. Edris</span></span>
+        <span class="brand-tag">Dr. Mohamed Edris · General Surgeon</span>
+      </span>
+    </a>
+    <nav class="site-nav" aria-label="Lessons">
+      <a href="index.html" aria-current="page">Doppler Waveforms</a>
+      <a href="fourier.html">Fourier Wave Lab</a>
+    </nav>
+  </div>
+</header>
+<section class="page-intro">
+  <div class="intro-text">
+    <p class="eyebrow">Vascular ultrasound lesson</p>
+    <h1>Doppler Waveform Lab</h1>
+    <p class="lead">Peripheral arterial spectral Doppler. Change the physiological variables and watch the waveform go from triphasic to biphasic to monophasic.</p>
+  </div>
+  <div class="actions">
+    <button id="btnPng" type="button">Save image (PNG)</button>
+    <button id="btnCsv" type="button">Waveform CSV</button>
+    <button id="btnReset" type="button">Reset to normal</button>
+  </div>
+</section>
+
+<main class="layout">
+  <aside class="panel" id="controls">
+    <div class="section-title">Scenario</div>
+    <div class="row"><label for="preset">Preset</label>
+      <select id="preset">
+        <option value="normal">Normal triphasic (resting limb)</option>
+        <option value="stiff">Biphasic: stiff, calcified artery</option>
+        <option value="lowres">Monophasic: low resistance (exercise / hyperemia)</option>
+        <option value="tardus">Distal to a severe stenosis (tardus-parvus)</option>
+        <option value="atsten">Inside a 75% stenosis</option>
+        <option value="preocc">Proximal to an occlusion (thump)</option>
+        <option value="custom">Custom</option>
+      </select>
+    </div>
+    <div id="sliders"></div>
+  </aside>
+
+  <section class="views">
+    <div class="card">
+      <div class="result">
+        <div id="badge" class="badge tri">Triphasic</div>
+        <ul id="interp" class="interp"></ul>
+      </div>
+      <p class="disclaimer">Educational simulation. The waveform comes from a simplified model, not from patient data, and must not be used for diagnosis.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Spectral Doppler</h2>
+        <div class="opts">
+          <label class="check"><input type="checkbox" id="optEnv" checked>Envelope</label>
+          <label class="check"><input type="checkbox" id="optRef" checked>Normal reference</label>
+          <label class="check"><input type="checkbox" id="optLabels" checked>Label phases</label>
+          <label class="check">Sweep
+            <select id="optSweep" aria-label="Sweep duration">
+              <option value="2">2 s</option><option value="3" selected>3 s</option>
+              <option value="4">4 s</option><option value="6">6 s</option>
+            </select></label>
+        </div>
+      </div>
+      <canvas id="dopCanvas" aria-label="Spectral Doppler waveform"></canvas>
+      <div class="legend">
+        <span><i class="sw" style="border-color:#facc15"></i>Envelope (peak velocity)</span>
+        <span><i class="sw" style="border-color:#94a3b8;border-top-style:dashed"></i>Normal triphasic reference</span>
+        <span>Above baseline = flow toward the foot, below = reversed flow</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Vessel and probe position</h2></div>
+      <canvas id="vesselCanvas" aria-label="Diagram of artery, stenosis and probe"></canvas>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Measurements</h2></div>
+      <div class="table-wrap"><table id="measTable"></table></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <span>© <span id="year">2026</span> <strong>Learn with Dr. Edris</strong>. Dr. Mohamed Edris, General Surgeon.</span>
+    <span>For education only. Not for clinical diagnosis.</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+'use strict';
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+/* ---------------- parameters ---------------- */
+const PRESETS = {
+  normal: { hr: 70, psv: 90, edv: 0, link: true, res: 85, comp: 100, sten: 0, loc: 'site' },
+  stiff:  { hr: 70, psv: 90, edv: 0, link: true, res: 85, comp: 10,  sten: 0, loc: 'site' },
+  lowres: { hr: 95, psv: 110, edv: 34, link: true, res: 15, comp: 100, sten: 0, loc: 'site' },
+  tardus: { hr: 70, psv: 90, edv: 0, link: true, res: 85, comp: 100, sten: 85, loc: 'upstream' },
+  atsten: { hr: 70, psv: 90, edv: 0, link: true, res: 85, comp: 100, sten: 75, loc: 'site' },
+  preocc: { hr: 70, psv: 90, edv: 0, link: true, res: 85, comp: 100, sten: 100, loc: 'downstream' },
+};
+const P = { ...PRESETS.normal };
+const view = { env: true, ref: true, labels: true, sweep: 3 };
+
+const linkedEdv = (psv, res) => Math.round(psv * 0.4 * Math.max(0, (80 - res) / 80));
+
+// stenosis % diameter -> peak velocity ratio across the jet (approximate lower-limb behaviour)
+const VR_TABLE = [[0, 1], [30, 1.2], [50, 2], [75, 4], [90, 5.5], [99, 3]];
+function interp(tab, x) {
+  if (x <= tab[0][0]) return tab[0][1];
+  for (let i = 1; i < tab.length; i++) {
+    if (x <= tab[i][0]) {
+      const [x0, y0] = tab[i - 1], [x1, y1] = tab[i];
+      return y0 + (y1 - y0) * (x - x0) / (x1 - x0);
+    }
+  }
+  return tab[tab.length - 1][1];
+}
+
+/* ---------------- physiological model ---------------- */
+function buildModel(p) {
+  const T = 60 / p.hr;
+  const k = clamp(Math.sqrt(T / 0.857), 0.6, 1.4);        // timing scale with heart rate
+  const r = p.res / 100, c = p.comp / 100, s = p.sten;
+  let psv = p.psv, edv = p.edv;
+  let at = 0.08 * Math.pow(k, 0.3);                         // acceleration time (s)
+  let sd = 0.075 * k;                                       // systolic decay width
+  let rev = 0.28 * p.psv * Math.pow(r, 1.5) * (0.75 + 0.25 * c); // early diastolic reversal
+  let late = 0.15 * p.psv * c * r;                          // late diastolic forward (elastic recoil)
+  let bw = 0.12, turb = 0, noFlow = false, vr = 1;
+  const occl = s >= 100;
+  const h = occl ? 1 : Math.pow(clamp((s - 30) / 60, 0, 1), 1.5); // haemodynamic significance 0..1
+
+  if (s > 0) {
+    if (p.loc === 'site') {
+      if (occl) noFlow = true;
+      else {
+        vr = interp(VR_TABLE, s);
+        psv *= vr;
+        edv = edv * vr + psv * 0.22 * h * h;
+        rev *= Math.pow(1 - h, 2);
+        late *= 1 - h;
+        bw = 0.12 + 0.85 * h;
+        turb = h;
+      }
+    } else if (p.loc === 'upstream') {           // probe is DISTAL to the lesion
+      psv *= occl ? 0.3 : 1 - 0.6 * h;
+      at += occl ? 0.22 : 0.17 * h;
+      sd *= 1 + (occl ? 2.6 : 2 * h);
+      rev *= Math.pow(1 - h, 2);
+      late *= 1 - h;
+      edv += psv * (occl ? 0.45 : 0.4 * h);
+      bw = 0.12 + 0.3 * h;
+    } else {                                     // probe is PROXIMAL to the lesion
+      psv *= occl ? 0.45 : 1 - 0.35 * h;
+      sd *= 1 - (occl ? 0.45 : 0.35 * h);
+      at *= 1 - 0.2 * h;
+      edv *= 1 - h;
+      rev *= 1 + 0.2 * h;
+      late *= 1 - h;
+    }
+  }
+  const tR = at + 1.75 * sd, sR = 0.04 * k;
+  const tL = tR + 0.12 * k, sL = 0.055 * k;
+  return { T, k, psv, edv, at, sd, rev, tR, sR, late, tL, sL, bw, turb, noFlow, vr, tauD: 0.3 * k };
+}
+
+function velocity(m, t) {
+  if (m.noFlow) return 0;
+  const tau = ((t % m.T) + m.T) % m.T;
+  const eBoost = 0.6 * m.edv;
+  const eT = Math.exp(-(m.T - m.at) / m.tauD);
+  const rise = tau < m.at ? Math.pow(Math.sin(Math.PI / 2 * tau / m.at), 2) : null;
+  const g = rise !== null ? rise : (Math.exp(-(tau - m.at) / m.tauD) - eT) / (1 - eT);
+  const sys = rise !== null ? rise : Math.exp(-Math.pow((tau - m.at) / m.sd, 2));
+  const peakAmp = Math.max(0, m.psv - m.edv - eBoost);
+  const gs = (t0, s) => Math.exp(-0.5 * Math.pow((tau - t0) / s, 2));
+  return m.edv + eBoost * g + peakAmp * sys - m.rev * gs(m.tR, m.sR) + m.late * gs(m.tL, m.sL);
+}
+
+/* ---------------- analysis of one cycle ---------------- */
+function analyse(m) {
+  const N = 3000, v = new Float64Array(N);
+  for (let i = 0; i < N; i++) v[i] = velocity(m, (i / N) * m.T);
+  let iMax = 0; for (let i = 1; i < N; i++) if (v[i] > v[iMax]) iMax = i;
+  const psv = v[iMax], edv = v[N - 1];
+  let iMin = iMax; for (let i = iMax; i < N; i++) if (v[i] < v[iMin]) iMin = i;
+  const vmin = Math.min(...v);
+  let sum = 0; for (let i = 0; i < N; i++) sum += v[i];
+  const mean = sum / N;
+  const v0 = v[0];
+  let iOn = 0;
+  for (let i = iMax; i >= 0; i--) if (v[i] <= v0 + 0.05 * (psv - v0)) { iOn = i; break; }
+  const at = ((iMax - iOn) / N) * m.T;
+
+  const revThr = Math.max(2, 0.05 * psv), fwdThr = Math.max(2, 0.04 * psv);
+  const hasRev = !m.noFlow && v[iMin] < -revThr;
+  let hasLate = false, iLate = -1;
+  if (hasRev) {
+    for (let i = iMin + 1; i < N; i++) {
+      if (iLate < 0 || v[i] > v[iLate]) iLate = i;
+    }
+    // a true third phase: flow goes forward again after the reversal, and forms a peak
+    hasLate = iLate > 0 && v[iLate] > fwdThr && v[iLate] > v[N - 1] + fwdThr * 0.5;
+  }
+  let type;
+  if (m.noFlow || psv < 1) type = 'none';
+  else if (hasRev && hasLate) type = 'tri';
+  else if (hasRev) type = 'bi';
+  else type = 'mono';
+  return {
+    v, N, psv, edv, vmin, mean, at, iMax, iMin, iLate, type, hasRev, hasLate,
+    revPeak: hasRev ? -v[iMin] : 0,
+    ri: psv > 1 ? (psv - edv) / psv : null,
+    pi: Math.abs(mean) > 0.5 ? (psv - vmin) / mean : null,
+    sd: edv > 0.5 ? psv / edv : null,
+    ai: at > 0 ? (psv - v0) / 100 / at : null, // m/s^2
+  };
+}
+
+function interpretation(m, a, p) {
+  const out = [];
+  if (a.type === 'none') {
+    out.push('No flow detected at the probe: the artery is occluded at this site.');
+    return out;
+  }
+  if (a.type === 'tri') out.push('Triphasic: forward systolic flow, early diastolic flow reversal, then late diastolic forward flow. This is the normal pattern in a resting limb artery with high peripheral resistance.');
+  if (a.type === 'bi') out.push('Biphasic: forward systolic flow and diastolic reversal, but no late forward phase.');
+  if (a.type === 'mono') out.push('Monophasic: flow stays forward through the whole cycle, with no reversal.');
+
+  if (a.at > 0.12) out.push(`Prolonged acceleration time (${Math.round(a.at * 1000)} ms) with a rounded, low peak (tardus-parvus). This suggests significant disease upstream (inflow) of the probe.`);
+  if (a.type === 'bi' && p.comp < 50 && p.sten < 50) out.push('Loss of the third phase from reduced wall compliance (elastic recoil). Often seen in elderly or calcified arteries and can still be normal.');
+  if (a.type === 'mono' && a.at <= 0.12 && a.edv > 0.15 * a.psv && !(p.sten > 0 && p.loc === 'site')) out.push('Continuous forward diastolic flow means low distal resistance: vasodilation from exercise, infection, warming, or distal ischaemia.');
+  if (p.sten > 0 && p.loc === 'site' && !m.noFlow) {
+    const vr = m.vr;
+    let cat = vr < 2 ? 'less than 50%' : vr < 4 ? '50% or more' : '75% or more';
+    out.push(`Velocity ratio ${vr.toFixed(1)} across the lesion suggests a stenosis of ${cat}. Spectral broadening ${m.turb > 0.4 ? 'fills the spectral window (turbulence)' : 'is mild'}.`);
+  }
+  if (p.sten > 0 && p.loc === 'downstream' && (p.sten >= 50)) out.push('High-resistance, low-velocity "thump" pattern with absent diastolic forward flow. This suggests an obstruction downstream (distal) of the probe.');
+  if (p.hr > 110) out.push('Tachycardia shortens diastole, so the late diastolic phase is compressed.');
+  if (p.hr < 55) out.push('Bradycardia lengthens diastole, giving a long period of zero flow after the late forward phase.');
+  if (a.type === 'tri' && p.sten < 30) out.length === 1 && out.push('No haemodynamically significant disease in this model.');
+  return out;
+}
+
+/* ---------------- UI: sliders ---------------- */
+let uid = 0;
+const decimalsFor = step => Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
+function sliderRow({ label, min, max, step, unit = '', get, set }) {
+  const id = 'c' + (uid++), d = decimalsFor(step);
+  const row = document.createElement('div');
+  row.className = 'row';
+  row.innerHTML = `<label for="${id}">${label}</label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}">` +
+    `<span class="num"><input type="number" aria-label="${label}" min="${min}" max="${max}" step="${step}"><span class="unit">${unit}</span></span>`;
+  const r = row.querySelector('input[type=range]'), n = row.querySelector('input[type=number]');
+  const refresh = () => { r.value = get(); n.value = (+get()).toFixed(d); };
+  r.addEventListener('input', () => { set(+r.value); n.value = (+r.value).toFixed(d); });
+  n.addEventListener('input', () => { const v = parseFloat(n.value); if (isFinite(v) && v >= min && v <= max) { set(v); r.value = v; } });
+  n.addEventListener('change', () => { let v = parseFloat(n.value); if (!isFinite(v)) v = get(); set(clamp(v, min, max)); refresh(); });
+  row.refresh = refresh; refresh();
+  return row;
+}
+function hint(left, right) {
+  const d = document.createElement('div'); d.className = 'scale-hint';
+  d.innerHTML = `<span>${left}</span><span>${right}</span>`; return d;
+}
+function title(t) { const d = document.createElement('div'); d.className = 'section-title'; d.textContent = t; return d; }
+
+const slidersEl = document.getElementById('sliders');
+const presetSel = document.getElementById('preset');
+const rows = {};
+function changed(fromPreset) {
+  if (!fromPreset) presetSel.value = 'custom';
+  if (P.link) { P.edv = linkedEdv(P.psv, P.res); rows.edv.refresh(); }
+  locSel.disabled = P.sten === 0;
+  schedule();
+}
+
+slidersEl.appendChild(title('Heart and flow'));
+rows.hr = sliderRow({ label: 'Heart rate', min: 40, max: 160, step: 1, unit: 'bpm', get: () => P.hr, set: v => { P.hr = v; changed(); } });
+rows.psv = sliderRow({ label: 'Normal PSV', min: 20, max: 200, step: 1, unit: 'cm/s', get: () => P.psv, set: v => { P.psv = v; changed(); } });
+rows.edv = sliderRow({ label: 'EDV', min: 0, max: 80, step: 1, unit: 'cm/s', get: () => P.edv,
+  set: v => { P.edv = v; P.link = false; linkCb.checked = false; changed(); } });
+slidersEl.append(rows.hr, rows.psv, rows.edv);
+const linkRow = document.createElement('div'); linkRow.className = 'link-row';
+linkRow.innerHTML = '<label class="check"><input type="checkbox" id="linkEdv">Set EDV from resistance</label>';
+slidersEl.appendChild(linkRow);
+const linkCb = linkRow.querySelector('input');
+linkCb.checked = P.link;
+linkCb.addEventListener('change', () => { P.link = linkCb.checked; changed(); });
+
+slidersEl.appendChild(title('Vessel'));
+rows.res = sliderRow({ label: 'Peripheral resistance', min: 0, max: 100, step: 1, unit: '%', get: () => P.res, set: v => { P.res = v; changed(); } });
+slidersEl.append(rows.res, hint('Low (vasodilated)', 'High (resting limb)'));
+rows.comp = sliderRow({ label: 'Wall compliance', min: 0, max: 100, step: 1, unit: '%', get: () => P.comp, set: v => { P.comp = v; changed(); } });
+slidersEl.append(rows.comp, hint('Stiff / calcified', 'Elastic'));
+
+slidersEl.appendChild(title('Stenosis'));
+rows.sten = sliderRow({ label: 'Diameter reduction', min: 0, max: 100, step: 1, unit: '%', get: () => P.sten, set: v => { P.sten = v; changed(); } });
+slidersEl.append(rows.sten, hint('None', '100% = occlusion'));
+const locRow = document.createElement('div'); locRow.className = 'row';
+locRow.innerHTML = `<label for="loc">Lesion location</label><select id="loc">
+  <option value="site">At the probe (inside the stenosis)</option>
+  <option value="upstream">Upstream: probe is distal to it</option>
+  <option value="downstream">Downstream: probe is proximal to it</option></select>`;
+slidersEl.appendChild(locRow);
+const locSel = locRow.querySelector('select');
+locSel.addEventListener('change', () => { P.loc = locSel.value; changed(); });
+
+function applyPreset(name) {
+  Object.assign(P, PRESETS[name]);
+  Object.values(rows).forEach(r => r.refresh());
+  linkCb.checked = P.link; locSel.value = P.loc;
+  changed(true);
+}
+presetSel.addEventListener('change', () => { if (presetSel.value !== 'custom') applyPreset(presetSel.value); });
+
+const bind = (id, key, parse = x => x) => {
+  const e = document.getElementById(id);
+  e.addEventListener('change', () => { view[key] = parse(e.type === 'checkbox' ? e.checked : e.value); schedule(); });
+};
+bind('optEnv', 'env'); bind('optRef', 'ref'); bind('optLabels', 'labels'); bind('optSweep', 'sweep', Number);
+
+/* ---------------- drawing ---------------- */
+function niceStep(range, n) {
+  const raw = range / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
+}
+function hash(x, y) {
+  let h = (x * 374761393 + y * 668265263) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+}
+
+const dopCanvas = document.getElementById('dopCanvas');
+let current = null;
+
+function drawDoppler() {
+  const { m, a, ref, refA } = current;
+  const dpr = window.devicePixelRatio || 1;
+  const cw = dopCanvas.clientWidth, ch = dopCanvas.clientHeight;
+  dopCanvas.width = Math.round(cw * dpr); dopCanvas.height = Math.round(ch * dpr);
+  const ctx = dopCanvas.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#05070a'; ctx.fillRect(0, 0, dopCanvas.width, dopCanvas.height);
+
+  const box = { x: 58, y: 14, w: Math.max(20, cw - 58 - 16), h: Math.max(20, ch - 14 - 36) };
+  const sweep = view.sweep, t0 = -0.12;
+
+  // velocity range
+  let top = Math.max(a.psv, view.ref ? refA.psv : 0, 20) * 1.15;
+  let bot = Math.min(a.vmin, view.ref ? refA.vmin : 0);
+  const step = niceStep(top - bot * 1.4, 6);
+  top = Math.ceil(top / step) * step;
+  bot = -Math.max(Math.ceil((-bot * 1.4) / step) * step, step);
+  const Y = u => box.y + (top - u) / (top - bot) * box.h;
+  const X = t => box.x + (t - t0) / sweep * box.w;
+
+  // spectral pixels
+  const bx = Math.round(box.x * dpr), by = Math.round(box.y * dpr);
+  const bw = Math.round(box.w * dpr), bh = Math.round(box.h * dpr);
+  const img = ctx.createImageData(bw, bh), d = img.data;
+  const wall = 0.012 * (top - bot);
+  for (let x = 0; x < bw; x++) {
+    const t = t0 + (x / bw) * sweep;
+    const v = velocity(m, t);
+    const av = Math.abs(v);
+    const lo = Math.max(0, av - Math.max(av * m.bw, 0.035 * (top - bot)));
+    const turbAmp = m.turb > 0.3 && v > 0.35 * m.psv ? v * 0.35 * m.turb : 0;
+    for (let y = 0; y < bh; y++) {
+      const u = top - (y / bh) * (top - bot);
+      const au = Math.abs(u);
+      let I = 0;
+      const sameSide = (u >= 0) === (v >= 0);
+      if (sameSide && au > wall && av > wall) {
+        if (au <= av && au >= lo) {
+          const f = av - lo > 1e-6 ? (au - lo) / (av - lo) : 1;
+          I = 0.35 + 0.65 * Math.pow(f, 0.7);
+        } else if (au > av && au < av + 1.2 * (top - bot) / bh * 1.5) {
+          I = 0.35;
+        }
+      }
+      if (turbAmp && u < -wall && -u < turbAmp) I = Math.max(I, 0.45 * (1 + u / turbAmp));
+      const n = hash(x, y);
+      I = I > 0 ? I * (0.5 + 0.5 * n) : (n > 0.995 ? 0.12 : 0);
+      const g = Math.round(clamp(I, 0, 1) * 235);
+      const o = (y * bw + x) * 4;
+      d[o] = g; d[o + 1] = g; d[o + 2] = Math.min(255, g + 8); d[o + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, bx, by);
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // axes and labels
+  ctx.font = '11px system-ui, sans-serif';
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  for (let u = bot; u <= top + 1e-9; u += step) {
+    const y = Math.round(Y(u)) + .5;
+    ctx.strokeStyle = u === 0 ? 'rgba(255,255,255,.75)' : 'rgba(255,255,255,.08)';
+    ctx.lineWidth = u === 0 ? 1.2 : 1;
+    ctx.beginPath(); ctx.moveTo(box.x, y); ctx.lineTo(box.x + box.w, y); ctx.stroke();
+    ctx.fillStyle = '#9ca3af';
+    ctx.fillText(String(Math.round(u)), box.x - 6, y);
+  }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  const ts = sweep <= 3 ? 0.5 : 1;
+  for (let t = 0; t <= t0 + sweep + 1e-9; t += ts) {
+    const x = X(t);
+    if (x < box.x) continue;
+    ctx.fillStyle = '#9ca3af';
+    ctx.fillText(t.toFixed(1) + ' s', x, box.y + box.h + 6);
+    ctx.strokeStyle = 'rgba(255,255,255,.12)';
+    ctx.beginPath(); ctx.moveTo(x + .5, box.y + box.h); ctx.lineTo(x + .5, box.y + box.h + 4); ctx.stroke();
+  }
+  ctx.save();
+  ctx.translate(14, box.y + box.h / 2); ctx.rotate(-Math.PI / 2);
+  ctx.fillStyle = '#9ca3af'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('Velocity (cm/s)', 0, 0);
+  ctx.restore();
+
+  ctx.save();
+  ctx.beginPath(); ctx.rect(box.x, box.y, box.w, box.h); ctx.clip();
+  const trace = (model, color, dash, width) => {
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash);
+    ctx.beginPath();
+    const n = Math.round(box.w * 1.5);
+    for (let i = 0; i <= n; i++) {
+      const t = t0 + (i / n) * sweep, x = X(t), y = Y(velocity(model, t));
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+  };
+  if (view.ref) trace(ref, 'rgba(203,213,225,.8)', [6, 5], 1.5);
+  if (view.env) trace(m, '#facc15', [], 1.6);
+
+  // phase labels on the first full beat
+  if (view.labels && a.type !== 'none') {
+    const marks = [{ t: a.iMax / a.N * m.T, v: a.psv, n: '1', txt: 'Forward systolic' }];
+    if (a.hasRev) marks.push({ t: a.iMin / a.N * m.T, v: a.v[a.iMin], n: '2', txt: 'Early diastolic reversal', below: true });
+    if (a.hasLate) marks.push({ t: a.iLate / a.N * m.T, v: a.v[a.iLate], n: '3', txt: 'Late diastolic forward' });
+    if (a.type === 'mono' && a.edv > 2) marks.push({ t: m.T * 0.97, v: a.edv, n: 'D', txt: 'Continuous diastolic flow' });
+    ctx.font = '600 11px system-ui, sans-serif';
+    marks.forEach((mk, i) => {
+      const x = X(mk.t), y = Y(mk.v);
+      const ly = mk.below ? Math.min(y + 26, box.y + box.h - 12) : Math.max(y - 26 - (i === 2 ? 6 : 0), box.y + 12);
+      ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, ly); ctx.stroke();
+      ctx.fillStyle = '#00B2BD';
+      ctx.beginPath(); ctx.arc(x, ly, 9, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(mk.n, x, ly + .5);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#8ee6ec';
+      ctx.fillText(mk.txt, x + 13, ly);
+    });
+  }
+  if (a.type === 'none') {
+    ctx.fillStyle = '#fca5a5'; ctx.font = '600 15px system-ui, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('No flow detected (occlusion at probe)', box.x + box.w / 2, Y(0) - 24);
+  }
+  ctx.restore();
+
+  ctx.fillStyle = '#9ca3af'; ctx.font = '11px system-ui, sans-serif';
+  ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+  ctx.fillText(`HR ${P.hr} bpm  ·  sweep ${sweep} s`, box.x + box.w - 6, box.y + 4);
+}
+
+const vesselCanvas = document.getElementById('vesselCanvas');
+function drawVessel() {
+  const dpr = window.devicePixelRatio || 1;
+  const w = vesselCanvas.clientWidth, h = vesselCanvas.clientHeight;
+  vesselCanvas.width = Math.round(w * dpr); vesselCanvas.height = Math.round(h * dpr);
+  const ctx = vesselCanvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const cs = getComputedStyle(document.documentElement);
+  const text = cs.getPropertyValue('--text').trim(), muted = cs.getPropertyValue('--muted').trim();
+  const x0 = 20, x1 = w - 20, cy = 70, R = 16;
+  const stiff = 1 - P.comp / 100;
+  const lesX = P.loc === 'site' ? w / 2 : P.loc === 'upstream' ? w * 0.27 : w * 0.73;
+  const lesH = P.sten / 100 * R;
+  const wallCol = `rgb(${Math.round(220 - 60 * stiff)},${Math.round(80 + 80 * stiff)},${Math.round(80 + 80 * stiff)})`;
+  // lumen
+  ctx.fillStyle = 'rgba(220,38,38,.18)';
+  ctx.fillRect(x0, cy - R, x1 - x0, 2 * R);
+  // walls
+  ctx.strokeStyle = wallCol; ctx.lineWidth = 3 + 3 * stiff;
+  ctx.beginPath(); ctx.moveTo(x0, cy - R); ctx.lineTo(x1, cy - R); ctx.moveTo(x0, cy + R); ctx.lineTo(x1, cy + R); ctx.stroke();
+  if (stiff > 0.4) {
+    ctx.fillStyle = '#e5e7eb';
+    for (let x = x0 + 14; x < x1; x += 38) { ctx.fillRect(x, cy - R - 3, 7, 3); ctx.fillRect(x + 19, cy + R, 7, 3); }
+  }
+  // plaque
+  if (P.sten > 0) {
+    ctx.fillStyle = '#d6a64f';
+    const half = 34;
+    for (const sgn of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(lesX - half, cy + sgn * R);
+      ctx.quadraticCurveTo(lesX, cy + sgn * (R - 2 * lesH), lesX + half, cy + sgn * R);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = muted; ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    if (P.loc === 'site') ctx.fillText(`${P.sten}% ${P.sten >= 100 ? 'occlusion' : 'stenosis'}`, lesX, cy + R + 8);
+    else { ctx.textBaseline = 'bottom'; ctx.fillText(`${P.sten}% ${P.sten >= 100 ? 'occlusion' : 'stenosis'}`, lesX, cy - R - 6); }
+  }
+  // flow arrow
+  ctx.strokeStyle = text; ctx.fillStyle = text; ctx.lineWidth = 1.5;
+  const ay = cy;
+  ctx.beginPath(); ctx.moveTo(x0 + 10, ay); ctx.lineTo(x0 + 60, ay); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x0 + 60, ay); ctx.lineTo(x0 + 52, ay - 5); ctx.lineTo(x0 + 52, ay + 5); ctx.fill();
+  // probe
+  const px = w / 2;
+  ctx.fillStyle = '#64748b';
+  ctx.beginPath(); ctx.roundRect ? ctx.roundRect(px - 14, 6, 28, 22, 4) : ctx.rect(px - 14, 6, 28, 22); ctx.fill();
+  ctx.strokeStyle = '#facc15'; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(px, 28); ctx.lineTo(px + 10, cy); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(px + 10, cy, 4, 0, TAU); ctx.fill();
+  ctx.fillStyle = muted; ctx.font = '11px system-ui, sans-serif';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('Probe sample volume', px + 20, 17);
+  ctx.textBaseline = 'top';
+  ctx.fillText('Proximal (heart)', x0, cy + R + 8);
+  ctx.textAlign = 'right';
+  ctx.fillText(`Distal (foot) · resistance ${P.res}%`, x1, cy + R + 8);
+}
+
+/* ---------------- measurements table ---------------- */
+const measTable = document.getElementById('measTable');
+function fmt(v, d = 0) { return v === null || !isFinite(v) ? '—' : (Math.abs(v) < 0.5 * Math.pow(10, -d) ? 0 : v).toFixed(d); }
+function renderTable() {
+  const { m, a } = current;
+  const rowsT = [
+    ['Peak systolic velocity (PSV)', fmt(a.psv) + ' cm/s', 'Varies by artery (e.g. femoral about 80–120, popliteal about 50–80 cm/s)'],
+    ['End-diastolic velocity (EDV)', fmt(a.edv) + ' cm/s', 'About 0 in a resting limb. Raised with low resistance or severe stenosis'],
+    ['Peak reverse velocity', fmt(a.revPeak) + ' cm/s', 'Present in normal triphasic and biphasic flow. Lost when the waveform becomes monophasic'],
+    ['Time-averaged mean velocity', fmt(a.mean, 1) + ' cm/s', ''],
+    ['Acceleration time', a.type === 'none' ? '—' : fmt(a.at * 1000) + ' ms', 'Normal < 100 ms. > 120 ms suggests inflow (upstream) disease'],
+    ['Acceleration index', a.type === 'none' ? '—' : fmt(a.ai, 1) + ' m/s²', 'Falls distal to a significant stenosis'],
+    ['Resistive index (RI)', fmt(a.ri, 2), '(PSV − EDV) / PSV. About 1.0 in a resting limb'],
+    ['Pulsatility index (PI)', fmt(a.pi, 1), '(PSV − Vmin) / mean. High (> 4) in normal limb arteries. Falls distal to a stenosis'],
+    ['S/D ratio', fmt(a.sd, 1), 'PSV / EDV, only when EDV > 0'],
+    ['Cycle length', fmt(m.T * 1000) + ' ms', '60 / heart rate'],
+  ];
+  if (P.sten > 0 && P.loc === 'site' && !m.noFlow) rowsT.splice(1, 0, ['Velocity ratio (PSV in / PSV normal)', fmt(m.vr, 1), '< 2: < 50%. ≥ 2: ≥ 50%. ≥ 4: ≥ 75% stenosis']);
+  measTable.innerHTML = '<thead><tr><th>Measure</th><th class="v">Value</th><th>Reference / note</th></tr></thead><tbody>' +
+    rowsT.map(r => `<tr><td>${r[0]}</td><td class="v">${r[1]}</td><td class="n">${r[2]}</td></tr>`).join('') + '</tbody>';
+  current.tableRows = rowsT;
+}
+
+const LABELS = { tri: 'Triphasic', bi: 'Biphasic', mono: 'Monophasic', none: 'No flow' };
+function renderResult() {
+  const { a, m } = current;
+  const badge = document.getElementById('badge');
+  badge.className = 'badge ' + a.type;
+  let label = LABELS[a.type];
+  if (a.type === 'mono' && a.at > 0.12) label += ' (dampened)';
+  badge.textContent = label;
+  document.getElementById('interp').innerHTML = interpretation(m, a, P).map(s => `<li>${s}</li>`).join('');
+  current.label = label;
+}
+
+/* ---------------- update loop ---------------- */
+let frame = 0;
+function schedule() {
+  if (frame) return;
+  frame = requestAnimationFrame(() => {
+    frame = 0;
+    const m = buildModel(P);
+    const ref = buildModel({ ...PRESETS.normal, hr: P.hr, psv: P.psv });
+    current = { m, a: analyse(m), ref, refA: analyse(ref) };
+    renderResult(); renderTable(); drawDoppler(); drawVessel();
+  });
+}
+window.addEventListener('resize', schedule);
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', schedule);
+
+/* ---------------- export ---------------- */
+function download(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+document.getElementById('btnPng').addEventListener('click', () => {
+  const dpr = window.devicePixelRatio || 1;
+  const W = dopCanvas.width / dpr, dH = dopCanvas.height / dpr;
+  const rowsT = current.tableRows, rowH = 20;
+  const brandH = 64, top = brandH + 62;
+  const H = top + dH + 20 + rowsT.length * rowH + 40;
+  const out = document.createElement('canvas');
+  out.width = Math.round(W * dpr); out.height = Math.round(H * dpr);
+  const ctx = out.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+  // brand bar: logo mark (black frame + teal E), site name, tagline
+  ctx.strokeStyle = '#0B0B0B'; ctx.lineWidth = 3; ctx.strokeRect(14, 12, 40, 40);
+  ctx.fillStyle = '#00B2BD'; ctx.font = '700 34px "Noto Serif", Georgia, serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('E', 34, 33);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.fillStyle = '#0B0B0B'; ctx.font = '700 19px "Noto Serif", Georgia, serif';
+  ctx.fillText('Learn with Dr. Edris', 66, 12);
+  ctx.fillStyle = '#007C85'; ctx.font = '600 11px Quicksand, system-ui, sans-serif';
+  ctx.fillText('DR. MOHAMED EDRIS  ·  GENERAL SURGEON', 66, 37);
+  ctx.fillStyle = '#00B2BD'; ctx.fillRect(0, brandH - 3, W, 3);
+  ctx.fillStyle = '#111827'; ctx.font = '600 16px system-ui, sans-serif';
+  ctx.fillText(`Doppler waveform: ${current.label}`, 14, brandH + 12);
+  ctx.font = '12px system-ui, sans-serif'; ctx.fillStyle = '#4b5563';
+  const locTxt = { site: 'at probe', upstream: 'upstream of probe', downstream: 'downstream of probe' }[P.loc];
+  ctx.fillText(`HR ${P.hr} bpm · normal PSV ${P.psv} cm/s · EDV ${P.edv} cm/s · resistance ${P.res}% · compliance ${P.comp}% · stenosis ${P.sten}%${P.sten ? ' ' + locTxt : ''}`, 14, brandH + 36);
+  ctx.drawImage(dopCanvas, 0, top, W, dH);
+  ctx.fillStyle = '#6b7280'; ctx.font = '11px system-ui, sans-serif';
+  ctx.fillText('Learn with Dr. Edris · Educational simulation, not for clinical diagnosis', 14, H - 22);
+  let y = top + dH + 16;
+  rowsT.forEach(r => {
+    ctx.fillStyle = '#4b5563'; ctx.textAlign = 'left'; ctx.fillText(r[0], 12, y);
+    ctx.fillStyle = '#111827'; ctx.textAlign = 'right'; ctx.fillText(r[1], Math.min(W - 12, 420), y);
+    y += rowH;
+  });
+  out.toBlob(b => download(b, 'doppler-waveform.png'), 'image/png');
+});
+document.getElementById('btnCsv').addEventListener('click', () => {
+  const m = current.m, ref = current.ref, n = 500;
+  const lines = ['time_ms,velocity_cm_s,normal_reference_cm_s'];
+  for (let i = 0; i <= n; i++) {
+    const t = (i / n) * m.T;
+    lines.push(`${(t * 1000).toFixed(2)},${velocity(m, t).toFixed(3)},${velocity(ref, t).toFixed(3)}`);
+  }
+  download(new Blob([lines.join('\n')], { type: 'text/csv' }), 'doppler-cycle.csv');
+});
+document.getElementById('btnReset').addEventListener('click', () => { presetSel.value = 'normal'; applyPreset('normal'); });
+
+applyPreset('normal');
+})();
+</script>
+</body>
+</html>
